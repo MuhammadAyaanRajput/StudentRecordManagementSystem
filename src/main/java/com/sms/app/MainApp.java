@@ -121,7 +121,6 @@ public class MainApp extends Application
         Button btnLoad = new Button("Load Student");
         studentBox.getChildren().addAll(new Label("Student ID:"), tfStudentId, btnLoad);
 
-        // --- Step 2: Dropdown of Courses to assign ---
         HBox courseBox = new HBox(8);
         ComboBox<Course> cbCourses = new ComboBox<>();
         cbCourses.setPromptText("Select Course");
@@ -131,7 +130,6 @@ public class MainApp extends Application
         Label lblAssignStatus = new Label();
         lblAssignStatus.setStyle("-fx-font-weight: bold;");
 
-        // --- Step 3: Show Assigned Courses for a Student ---
         HBox viewBox = new HBox(8);
         ComboBox<Student> cbStudentView = new ComboBox<>();
         cbStudentView.setPromptText("Select Student");
@@ -141,9 +139,6 @@ public class MainApp extends Application
         ListView<String> lvAssignedCourses = new ListView<>();
         lvAssignedCourses.setPrefHeight(150);
 
-        // ===================== BUTTON ACTIONS =====================
-
-        // Load student and populate assignable courses
         btnLoad.setOnAction(e -> {
             String sid = tfStudentId.getText().trim();
             if (sid.isEmpty()) {
@@ -161,14 +156,12 @@ public class MainApp extends Application
                 lblAssignStatus.setText("Student loaded: " + student.getName());
                 lblAssignStatus.setStyle("-fx-text-fill: green;");
 
-                // Populate assignable courses (all courses minus already assigned)
                 List<Course> allCourses = courseManager.getAllCourses();
                 List<Course> assigned = studentManager.getAssignedCourses(student); // <-- FIXED
                 allCourses.removeAll(assigned);
                 cbCourses.getItems().clear();
                 cbCourses.getItems().addAll(allCourses);
 
-                // Show already assigned courses
                 lvAssignedCourses.getItems().clear();
                 for (Course c : assigned) lvAssignedCourses.getItems().add(c.getCode() + " - " + c.getTitle());
 
@@ -177,7 +170,6 @@ public class MainApp extends Application
             }
         });
 
-        // Assign selected course
         btnAssign.setOnAction(e -> {
             String sid = tfStudentId.getText().trim();
             if (sid.isEmpty()) {
@@ -200,12 +192,10 @@ public class MainApp extends Application
                     return;
                 }
 
-                // Assign the course
                 boolean assignedOk = studentManager.assignCourseToStudent(student, course.getCode());
                 lblAssignStatus.setText(assignedOk ? "Course assigned!" : "Already assigned / Failed");
                 lblAssignStatus.setStyle(assignedOk ? "-fx-text-fill: green;" : "-fx-text-fill: red;");
 
-                // Refresh course dropdown & assigned ListView
                 List<Course> allCourses = courseManager.getAllCourses();
                 List<Course> assignedCourses = studentManager.getAssignedCourses(student); // <-- FIXED
                 allCourses.removeAll(assignedCourses);
@@ -220,7 +210,6 @@ public class MainApp extends Application
             }
         });
 
-        // Populate student dropdown for viewing assigned courses
         try {
             cbStudentView.getItems().addAll(studentManager.getAllStudents());
         } catch (SQLException ex) {
@@ -296,7 +285,6 @@ public class MainApp extends Application
         return v;
     }
 
-    // ==================== Students ====================
     private Pane buildAddStudentPane() {
         GridPane g = new GridPane();
         g.setPadding(new Insets(15));
@@ -414,7 +402,6 @@ public class MainApp extends Application
         return v;
     }
 
-    // ==================== Courses ====================
     private Pane buildAddCoursePane() {
         GridPane g = new GridPane();
         g.setPadding(new Insets(12));
@@ -490,7 +477,6 @@ public class MainApp extends Application
         return v;
     }
 
-    // ==================== Course Graph ====================
     private Pane buildCourseGraphPane() {
         VBox v = new VBox(8);
         v.setPadding(new Insets(12));
@@ -610,7 +596,6 @@ public class MainApp extends Application
         return v;
     }
 
-    // ==================== GPA Report ====================
     private Pane buildGpaReportPane() {
         VBox rootV = new VBox(10);
         rootV.setPadding(new Insets(15));
@@ -645,17 +630,14 @@ public class MainApp extends Application
                     return;
                 }
 
-                // Predefined semesters and grades (no extra classes)
                 Map<String, Map<Course, String>> semesterData = new LinkedHashMap<>();
 
-                // Semester 1 - Fall 2025
                 Map<Course, String> sem1 = new LinkedHashMap<>();
                 sem1.put(new Course("CS101", "Intro to CS", 3), "A");
                 sem1.put(new Course("MATH101", "Calculus I", 4), "B+");
                 sem1.put(new Course("ENG101", "English I", 2), "A-");
                 semesterData.put("Semester 1 - Fall 2025", sem1);
 
-                // Semester 2 - Spring 2026
                 Map<Course, String> sem2 = new LinkedHashMap<>();
                 sem2.put(new Course("CS102", "Data Structures", 3), "A");
                 sem2.put(new Course("MATH102", "Calculus II", 4), "B");
@@ -696,7 +678,6 @@ public class MainApp extends Application
                     table.getColumns().addAll(colCode, colTitle, colCredits, colGrade, colPoints);
                     table.getItems().addAll(semesterData.get(semester).keySet());
 
-                    // Semester GPA calculation
                     double semPoints = 0;
                     int semCredits = 0;
                     for (Course c : semesterData.get(semester).keySet()) {
@@ -715,7 +696,6 @@ public class MainApp extends Application
                     semestersBox.getChildren().addAll(semLabel, table, semGpaLabel);
                 }
 
-                // Cumulative GPA
                 double cumulativeGpa = totalCredits > 0 ? totalPoints / totalCredits : 0;
                 Label cumLabel = new Label(String.format("Cumulative GPA: %.2f", cumulativeGpa));
                 cumLabel.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
@@ -764,7 +744,6 @@ public class MainApp extends Application
     }
 
 
-    // ==================== About ====================
     private Pane buildAboutPane() {
         VBox v = new VBox(8); v.setPadding(new Insets(12));
         v.getChildren().addAll(new Label("Student Management System"), new Label("DSA-based Java + JavaFX + MySQL"));

@@ -12,8 +12,7 @@ public class LoginPage {
 
     private boolean authenticated = false;
 
-    // 🔐 CHANGE LOGIN CREDENTIALS HERE
-    private static final String VALID_REG_ID = "2412160";
+    private static final String VALID_REG_ID = "9548631";
     private static final String VALID_PASSWORD = "MuhammadAyaan";
 
     public LoginPage(Stage ownerStage) {
@@ -22,7 +21,7 @@ public class LoginPage {
         stage.initModality(Modality.APPLICATION_MODAL);
         stage.setTitle("Login - Student Management System");
 
-        // ===== UI Controls =====
+
         TextField tfRegId = new TextField();
         tfRegId.setPromptText("Registration ID");
 
@@ -34,7 +33,6 @@ public class LoginPage {
         tfVisiblePassword.setManaged(false);
         tfVisiblePassword.setVisible(false);
 
-        // 👁 Eye toggle button
         ToggleButton btnEye = new ToggleButton("👁");
         btnEye.setFocusTraversable(false);
 
@@ -63,31 +61,27 @@ public class LoginPage {
         Label lblMsg = new Label();
         lblMsg.setStyle("-fx-text-fill: red;");
 
-        // ===== Button Actions =====
         btnLogin.setOnAction(e -> {
             String regId = tfRegId.getText().trim();
             String password = btnEye.isSelected()
                     ? tfVisiblePassword.getText()
                     : pfPassword.getText();
 
-            // 🔎 Validation
             if (regId.isEmpty() || password.isEmpty()) {
-                lblMsg.setText("❌ Registration ID and Password are required.");
+                lblMsg.setText("Registration ID and Password are required.");
                 return;
             }
 
-            // 🔐 Authentication
             if (regId.equals(VALID_REG_ID) && password.equals(VALID_PASSWORD)) {
                 authenticated = true;
                 stage.close();
             } else {
-                lblMsg.setText("❌ Authentication failed. Invalid credentials.");
+                lblMsg.setText("Authentication failed. Invalid credentials.");
             }
         });
 
         btnCancel.setOnAction(e -> stage.close());
 
-        // ===== Layout =====
         GridPane grid = new GridPane();
         grid.setPadding(new Insets(20));
         grid.setHgap(10);

@@ -12,7 +12,7 @@ public class DatabaseManager {
 
     private static final String DATABASE_URL = "jdbc:mysql://localhost:3306/student_mgmt";
     private static final String DATABASE_USER = "root";
-    private static final String DATABASE_PASSWORD = "Ayaanrajput1247";
+    private static final String DATABASE_PASSWORD = "admin123";
 
     private static DatabaseManager instance;
     private Connection databaseConnection;
@@ -28,7 +28,6 @@ public class DatabaseManager {
 
     public Connection getDatabaseConnection() { return databaseConnection; }
 
-    // ------------------ STUDENTS -------------------
     public boolean saveStudent(String universityStudentId, String studentFullName, LocalDate dob, double gpa, String major) throws SQLException {
         String sql = "INSERT INTO students(student_id, name, dob, gpa, major) VALUES(?,?,?,?,?)";
         try (PreparedStatement ps = databaseConnection.prepareStatement(sql)) {
@@ -100,7 +99,6 @@ public class DatabaseManager {
         }
     }
 
-    // ------------------ COURSES -------------------
     public boolean saveCourse(String code, String title, int credits) throws SQLException {
         String sql = "INSERT INTO courses(code, title, credit_hours) VALUES(?,?,?)";
         try (PreparedStatement ps = databaseConnection.prepareStatement(sql)) {
@@ -156,7 +154,6 @@ public class DatabaseManager {
         return list;
     }
 
-    // ------------------ ATTENDANCE -------------------
     public boolean markAttendance(String studentId, String courseCode, LocalDate date, String status) throws SQLException {
         String sql = "INSERT INTO attendance(student_id, course_code, date_marked, status) VALUES(?,?,?,?)";
         try (PreparedStatement ps = databaseConnection.prepareStatement(sql)) {
@@ -198,16 +195,13 @@ public class DatabaseManager {
             }
         }
     }
-    // Add / Replace these methods in DatabaseManager.java
 
-    // Assign course to student
     public boolean assignCourseToStudent(Student student, String courseCode) throws SQLException {
         if (student == null || courseCode == null || courseCode.isEmpty()) return false;
 
         int studentDbId = student.getId(); // DB numeric ID
         courseCode = courseCode.trim().toUpperCase();
 
-        // Check if course exists
         String checkCourseSql = "SELECT * FROM courses WHERE code=?";
         try (PreparedStatement ps = databaseConnection.prepareStatement(checkCourseSql)) {
             ps.setString(1, courseCode);
@@ -216,7 +210,6 @@ public class DatabaseManager {
             }
         }
 
-        // Check if assignment already exists
         String checkAssignSql = "SELECT * FROM student_courses WHERE student_id=? AND course_code=?";
         try (PreparedStatement ps = databaseConnection.prepareStatement(checkAssignSql)) {
             ps.setInt(1, studentDbId);
@@ -226,7 +219,6 @@ public class DatabaseManager {
             }
         }
 
-        // Insert assignment
         String insertSql = "INSERT INTO student_courses(student_id, course_code) VALUES(?, ?)";
         try (PreparedStatement ps = databaseConnection.prepareStatement(insertSql)) {
             ps.setInt(1, studentDbId);
@@ -235,7 +227,6 @@ public class DatabaseManager {
         }
     }
 
-    // Get assigned courses for a student
     public List<Course> getAssignedCourses(Student student) throws SQLException {
         List<Course> courses = new ArrayList<>();
         if (student == null) return courses;
@@ -254,7 +245,6 @@ public class DatabaseManager {
         return courses;
     }
 
-    // Get all assigned courses for a student
     public List<String> getCoursesForStudent(int studentId) throws SQLException {
         List<String> courses = new ArrayList<>();
         String sql = "SELECT course_code FROM student_courses WHERE student_id=?";

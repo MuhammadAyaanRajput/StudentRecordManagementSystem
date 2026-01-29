@@ -28,7 +28,6 @@ public class CourseBST {
         int cmp = course.getCode().compareToIgnoreCase(root.course.getCode());
         if (cmp < 0) root.left = insertHelper(root.left, course);
         else if (cmp > 0) root.right = insertHelper(root.right, course);
-        // duplicate codes are ignored
         return root;
     }
 

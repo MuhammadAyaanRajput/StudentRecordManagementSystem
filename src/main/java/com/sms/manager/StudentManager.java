@@ -64,7 +64,6 @@ public class StudentManager
         }
     }
 
-    // Overloaded to get assigned courses by Student object
     public List<Course> getAssignedCourses(Student student) throws SQLException {
         return db.getAssignedCourses(student);
     }
